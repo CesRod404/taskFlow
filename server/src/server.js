@@ -1,24 +1,42 @@
-import express from "express"
+import express, { json, request, response } from "express";
 import cors from "cors"
-import dotenv from "dotenv"
+import dotenv from "dotenv";
+import authRoutes from "./routes/authRoutes.js"
+import pool from "./config/db.js";
 
-dotenv.config();
+dotenv.config()
 
-const app= express();
+const app = express();
 
-app.use(cors())
-app.use(express.json())
+app.use(cors());
+app.use(express.json());
+
+app.use("/api/auth", authRoutes)
+
+app.get("/", async (request, response)=>{
+    try{
+        const result = await pool.query(
+            "SELECT NOW()"
+        );
 
 
-app.get("/", (request, response)=>{
-    response.json()({
-        message:"El API funciona correctamente"
-    })
+        response.json({
+            message: "¨Postgres conectado ",
+            databaseTime: result.rows[0]
+        })
+
+    }catch(error){
+        response.status(500).json({
+            message:error.message
+        })
+
+    }
 })
 
+const PORT = process.env.PORT || 3000;
 
-const PORT= process.env.PORT || 3000;
 
 app.listen(PORT, ()=>{
-    console.log(`Servidor corriendo en el puerto ${PORT}`)
+    console.log(`Servidor ejecutandose en puerto ${PORT}`)
+    
 })
